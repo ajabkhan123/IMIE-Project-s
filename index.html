@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Home - IMEI Management System</title>
+        <link
+            href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
+            rel="stylesheet">
+        <link href="https://unpkg.com/leaflet@1.9.3/dist/leaflet.css"
+            rel="stylesheet">
+        <link rel="stylesheet" href="login.html">
+        <link rel="stylesheet" href="register.html">
+        <link rel="stylesheet" href="dashboard.html">
+        <link rel="stylesheet" href="admin.html">
+        <link rel="stylesheet" href="about.html">
+        <style>
+        footer { background-color: #f8f9fa; padding: 10px; text-align: center; position: fixed; bottom: 0; width: 100%; }
+        #map { height: 300px; margin-top: 20px; }
+        .toast-container { position: fixed; top: 20px; right: 20px; z-index: 1050; }
+        .navbar { box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+    </style>
+    </head>
+    <body>
+        <!-- Header -->
+        <nav class="navbar navbar-expand-lg navbar-light bg-light">
+            <div class="container-fluid">
+                <a class="navbar-brand" href="index.html">IMEI System</a>
+                <button class="navbar-toggler" type="button"
+                    data-bs-toggle="collapse"
+                    data-bs-target="#navbarNav"
+                    aria-controls="navbarNav"
+                    aria-expanded="false"
+                    aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+
+                <div class="collapse navbar-collapse" id="navbarNav">
+                    <ul class="navbar-nav me-auto">
+                        <li class="nav-item"><a class="nav-link active"
+                                href="index.html">Home</a></li>
+                        <li class="nav-item" id="dashboard-link"
+                            style="display:none;"><a class="nav-link"
+                                href="dashboard.html">Dashboard</a></li>
+                        <li class="nav-item" id="admin-link"
+                            style="display:none;"><a class="nav-link"
+                                href="admin.html">Admin</a></li>
+                        <li class="nav-item"><a class="nav-link"
+                                href="about.html">About</a></li>
+                    </ul>
+                    <button class="btn btn-outline-primary" id="logout"
+                        style="display:none;">Logout</button>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Body -->
+        <div class="container mt-4">
+            <h1>IMEI Checker</h1>
+            <form id="imeiForm" class="mb-4">
+                <div class="input-group">
+                    <input type="text" class="form-control" id="imeiInput"
+                        placeholder="Enter 15-digit IMEI" maxlength="15"
+                        required>
+                    <button type="submit" class="btn btn-primary">Check</button>
+                </div>
+            </form>
+            <div id="result" class="alert d-none"></div>
+            <div id="map" class="d-none"></div>
+        </div>
+
+        <!-- Footer -->
+        <footer>
+            <p>&copy; 2025 Your Name - BSCS Final Project | <a
+                    href="mailto:your.email@example.com">Contact</a></p>
+        </footer>
+
+        <!-- Toast Container -->
+        <div class="toast-container"></div>
+
+        <script
+            src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+        <script src="https://unpkg.com/leaflet@1.9.3/dist/leaflet.js"></script>
+        <script src="https://cdn.socket.io/4.5.0/socket.io.min.js"></script>
+        <script>
+        const socket = io('http://localhost:3000');
+        const token = localStorage.getItem('token');
+        const role = localStorage.getItem('role');
+        if (token) {
+            document.getElementById('dashboard-link').style.display = 'block';
+            document.getElementById('logout').style.display = 'block';
+            if (role === 'admin') document.getElementById('admin-link').style.display = 'block';
+        } else {
+            window.location.href = 'login.html';
+        }
+
+        document.getElementById('logout').addEventListener('click', () => {
+            localStorage.removeItem('token');
+            localStorage.removeItem('role');
+            window.location.href = 'login.html';
+        });
+
+        // Initialize map
+        const mapContainer = document.getElementById('map');
+        let map = L.map('map').setView([51.505, -0.09], 13);
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '&copy; OpenStreetMap contributors'
+        }).addTo(map);
+
+        // WebSocket notifications
+        socket.on('notification', (data) => {
+            const toast = document.createElement('div');
+            toast.className = 'toast';
+            toast.innerHTML = `<div class="toast-body">${data.message}</div>`;
+            document.querySelector('.toast-container').appendChild(toast);
+            new bootstrap.Toast(toast).show();
+            setTimeout(() => toast.remove(), 5000);
+        });
+
+        // IMEI Form Handler
+        document.getElementById('imeiForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const imei = document.getElementById('imeiInput').value;
+            const resultDiv = document.getElementById('result');
+            resultDiv.classList.add('d-none');
+            mapContainer.classList.add('d-none');
+
+            try {
+                const response = await fetch('http://localhost:3000/check-imei', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+                    body: JSON.stringify({ imei })
+                });
+                const data = await response.json();
+                if (data.error) {
+                    resultDiv.className = 'alert alert-danger';
+                    resultDiv.textContent = data.error;
+                } else {
+                    resultDiv.className = 'alert alert-success';
+                    resultDiv.innerHTML = `Status: ${data.status}<br>Details: ${data.details}<br>Location: Lat ${data.location.latitude.toFixed(4)}, Lon ${data.location.longitude.toFixed(4)}`;
+                    mapContainer.classList.remove('d-none');
+                    map.setView([data.location.latitude, data.location.longitude], 13);
+                    L.marker([data.location.latitude, data.location.longitude]).addTo(map)
+                        .bindPopup(`IMEI: ${imei}<br>Location`).openPopup();
+                }
+                resultDiv.classList.remove('d-none');
+            } catch (err) {
+                resultDiv.className = 'alert alert-danger';
+                resultDiv.textContent = 'Network error. Please check your connection.';
+                resultDiv.classList.remove('d-none');
+            }
+        });
+    </script>
+    </body>
+</html>

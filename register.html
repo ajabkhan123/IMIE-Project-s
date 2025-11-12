@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Register - IMEI Management System</title>
+        <link
+            href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
+            rel="stylesheet">
+        <link rel="stylesheet" href="login.html">
+        <style>
+        body { background-color: #f8f9fa; }
+        .container { max-width: 400px; margin-top: 100px; }
+        .form-container { background: white; padding: 20px; border-radius: 8px; box-shadow: 0 0 10px rgba(0,0,0,0.1); }
+        #adminPasswordGroup { display: none; }
+    </style>
+    </head>
+    <body>
+        <div class="container">
+            <div class="form-container">
+                <h2 class="text-center mb-4">Register</h2>
+                <form id="registerForm">
+                    <div class="mb-3">
+                        <label for="username"
+                            class="form-label">Username</label>
+                        <input type="text" class="form-control" id="username"
+                            required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="password"
+                            class="form-label">Password</label>
+                        <input type="password" class="form-control"
+                            id="password" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="role" class="form-label">Role</label>
+                        <select class="form-select" id="role">
+                            <option value="user">User</option>
+                            <option value="admin">Admin</option>
+                        </select>
+                    </div>
+                    <div class="mb-3" id="adminPasswordGroup">
+                        <label for="adminPassword" class="form-label">Admin
+                            Password</label>
+                        <input type="password" class="form-control"
+                            id="adminPassword">
+                    </div>
+                    <button type="submit"
+                        class="btn btn-primary w-100">Register</button>
+                </form>
+                <p class="text-center mt-3">Already have an account? <a
+                        href="login.html">Login</a></p>
+                <div id="error" class="alert alert-danger mt-3 d-none"></div>
+                <div id="success" class="alert alert-success mt-3 d-none"></div>
+            </div>
+        </div>
+
+        <script
+            src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+        <script>
+        document.getElementById('role').addEventListener('change', (e) => {
+            document.getElementById('adminPasswordGroup').style.display = e.target.value === 'admin' ? 'block' : 'none';
+        });
+
+        document.getElementById('registerForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            const role = document.getElementById('role').value;
+            const adminPassword = document.getElementById('adminPassword').value;
+            const errorDiv = document.getElementById('error');
+            const successDiv = document.getElementById('success');
+            errorDiv.classList.add('d-none');
+            successDiv.classList.add('d-none');
+
+            console.log('Attempting registration:', { username, role });
+
+            try {
+                const response = await fetch('http://localhost:3000/register', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username, password, role, adminPassword })
+                });
+                console.log('Response status:', response.status);
+                const data = await response.json();
+                console.log('Response data:', data);
+                if (data.error) {
+                    errorDiv.textContent = data.error.includes('admin password') 
+                        ? 'Incorrect admin password. Contact system administrator.' 
+                        : data.error;
+                    errorDiv.classList.remove('d-none');
+                } else {
+                    successDiv.textContent = 'Registered successfully! Redirecting to login...';
+                    successDiv.classList.remove('d-none');
+                    setTimeout(() => window.location.href = 'login.html', 2000);
+                }
+            } catch (err) {
+                console.error('Fetch error:', err.message);
+                errorDiv.textContent = 'Network error. Ensure the server is running at http://localhost:3000.';
+                errorDiv.classList.remove('d-none');
+            }
+        });
+    </script>
+    </body>
+</html>

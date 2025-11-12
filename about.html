@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>About - IMEI Management System</title>
+        <link
+            href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
+            rel="stylesheet">
+        <style>
+        footer { background-color: #f8f9fa; padding: 10px; text-align: center; position: fixed; bottom: 0; width: 100%; }
+        .navbar { box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+        .container { margin-bottom: 60px; }
+    </style>
+    </head>
+    <body>
+        <!-- Header -->
+        <nav class="navbar navbar-expand-lg navbar-light bg-light">
+            <div class="container-fluid">
+                <a class="navbar-brand" href="index.html">IMEI System</a>
+                <button class="navbar-toggler" type="button"
+                    data-bs-toggle="collapse" data-bs-target="#navbarNav"
+                    aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation" title="Toggle navigation"></button>
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="collapse navbar-collapse" id="navbarNav">
+                    <ul class="navbar-nav me-auto">
+                        <li class="nav-item"><a class="nav-link"
+                                href="index.html">Home</a></li>
+                        <li class="nav-item" id="dashboard-link"
+                            style="display:none;"><a class="nav-link"
+                                href="dashboard.html">Dashboard</a></li>
+                        <li class="nav-item" id="admin-link"
+                            style="display:none;"><a class="nav-link"
+                                href="admin.html">Admin</a></li>
+                        <li class="nav-item"><a class="nav-link active"
+                                href="about.html">About</a></li>
+                    </ul>
+                    <button class="btn btn-outline-primary" id="logout"
+                        style="display:none;">Logout</button>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Body -->
+        <div class="container mt-4">
+            <h1>About IMEI Management System</h1>
+            <p>This is an advanced full-stack web application for managing and
+                checking IMEI numbers, developed as a BSCS final project.</p>
+            <h3>Features</h3>
+            <ul>
+                <li>Secure user authentication with JWT and role-based access
+                    (User/Admin).</li>
+                <li>Admin access protected with a master admin password.</li>
+                <li>IMEI validation using the Luhn algorithm.</li>
+                <li>Real-time device details fetch via external API.</li>
+                <li>Simulated live location tracking displayed on an interactive
+                    map.</li>
+                <li>User dashboard with check history and CSV export.</li>
+                <li>Admin panel for managing users and viewing system logs.</li>
+                <li>Real-time notifications using WebSockets.</li>
+                <li>Security features: rate limiting, input sanitization, and
+                    action logging.</li>
+            </ul>
+            <h3>Technologies</h3>
+            <p>Built with HTML, CSS, JavaScript, Bootstrap, Leaflet.js, Node.js,
+                Express, SQLite, Socket.io, and more.</p>
+            Home: index.html (IMEI checker).
+            Dashboard: dashboard.html (history, CSV export).
+            Admin: admin.html (for admin users, use supersecretadmin123).
+            About: about.html.
+
+            Test admin features with adminuser (password: adminpass).
+            <p>Developed by [Your Name] for BSCS Final Project, 2025.</p>
+        </div>
+
+        <!-- Footer -->
+        <footer>
+            <p>&copy; 2025 Your Name - BSCS Final Project | <a
+                    href="mailto:your.email@example.com">Contact</a></p>
+        </footer>
+
+        <script
+            src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+        <script>
+        const token = localStorage.getItem('token');
+        const role = localStorage.getItem('role');
+        if (token) {
+            document.getElementById('dashboard-link').style.display = 'block';
+            document.getElementById('logout').style.display = 'block';
+            if (role === 'admin') document.getElementById('admin-link').style.display = 'block';
+        }
+
+        document.getElementById('logout').addEventListener('click', () => {
+            localStorage.removeItem('token');
+            localStorage.removeItem('role');
+            window.location.href = 'login.html';
+        });
+    </script>
+    </body>
+</html>
